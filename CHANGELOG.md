@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- Rate accepts typed values: a tracker note ("C-3") or a frequency in Hz.
 - Resizable window (drag the bottom-right corner); controls scroll if it's made short.
 - Sample and slice modes, Paula-rate 8-bit playback, Rate/Pitch/Slices/Attack/Release/Volume.
 - Slice by Hits: slices start at detected hits, with a Sensitivity knob (Slice by Equal is the default).

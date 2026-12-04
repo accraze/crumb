@@ -44,6 +44,31 @@ fn paula_rate(index: i32) -> f32 {
     PAL_CLOCK / PERIODS[index.clamp(0, 35) as usize] as f32
 }
 
+/// Tracker name of a rate, "C-1" to "B-3".
+fn rate_note(index: i32) -> String {
+    let i = index.clamp(0, 35) as usize;
+    format!("{}{}", NOTE_NAMES[i % 12], i / 12 + 1)
+}
+
+/// Reads typed Rate text: a tracker note ("C-3", also the displayed "C-3 16574 Hz") or a number
+/// in Hz, which picks the nearest rate.
+fn parse_rate(text: &str) -> Option<i32> {
+    let text = text.trim();
+    let first = text.split_whitespace().next()?.to_uppercase();
+    if let Some(i) = (0..36).find(|&i| rate_note(i) == first) {
+        return Some(i);
+    }
+    let hz: f32 = text
+        .trim_end_matches(|c: char| c.is_alphabetic() || c == ' ')
+        .parse()
+        .ok()?;
+    (0..36).min_by(|&a, &b| {
+        (paula_rate(a) - hz)
+            .abs()
+            .total_cmp(&(paula_rate(b) - hz).abs())
+    })
+}
+
 #[derive(Enum, PartialEq, Clone, Copy, Debug)]
 pub enum SliceBy {
     Equal,
@@ -336,14 +361,9 @@ impl Default for CrumbParams {
             // C-3, the usual tracker sampling rate
             rate: IntParam::new("Rate", 24, IntRange::Linear { min: 0, max: 35 })
                 .with_value_to_string(Arc::new(|i| {
-                    let i = i.clamp(0, 35) as usize;
-                    format!(
-                        "{}{} {:.0} Hz",
-                        NOTE_NAMES[i % 12],
-                        i / 12 + 1,
-                        paula_rate(i as i32)
-                    )
-                })),
+                    format!("{} {:.0} Hz", rate_note(i), paula_rate(i))
+                }))
+                .with_string_to_value(Arc::new(parse_rate)),
             pitch: IntParam::new("Pitch", 0, IntRange::Linear { min: -24, max: 24 })
                 .with_unit(" st"),
             slice_by: EnumParam::new("Slice by", SliceBy::Equal),
@@ -609,6 +629,18 @@ nih_export_vst3!(Crumb);
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn rate_text_roundtrips() {
+        for i in 0..36 {
+            let shown = format!("{} {:.0} Hz", rate_note(i), paula_rate(i));
+            assert_eq!(parse_rate(&shown), Some(i), "{shown}");
+        }
+        assert_eq!(parse_rate("c-3"), Some(24));
+        assert_eq!(parse_rate("16500 Hz"), Some(24));
+        assert_eq!(parse_rate("8287"), Some(12));
+        assert_eq!(parse_rate("loud"), None);
+    }
 
     #[test]
     fn crunch_is_8_bit() {
