@@ -1,0 +1,21 @@
+[package]
+name = "crumb"
+version = "0.1.0"
+edition = "2021"
+description = "An 8-bit tracker-style sampler"
+license = "GPL-3.0-or-later"
+
+[workspace]
+members = ["xtask"]
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+nih_plug = { git = "https://github.com/robbert-vdh/nih-plug.git", features = ["assert_process_allocs"] }
+nih_plug_egui = { git = "https://github.com/robbert-vdh/nih-plug.git" }
+hound = "3.5"
+
+[profile.release]
+lto = "thin"
+strip = "symbols"
