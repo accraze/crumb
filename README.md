@@ -9,7 +9,7 @@ no smoothing.
   many), from middle C upward. Mono.
 - Controls: Rate (crunch), Pitch, Slice by, Slices, Sensitivity, Attack, Release, Volume.
 
-Loads WAV files: click Load or drag one onto the window. Linux only for now (the file picker uses `zenity`).
+Loads WAV files from the built-in browser (click a file; Auto-play auditions it) or the Load button. Linux only for now (the file picker uses `zenity`).
 
 ```sh
 cargo xtask bundle crumb --release

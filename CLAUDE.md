@@ -29,10 +29,9 @@ cargo clippy --release --lib
 - Hit slicing: `find_hits` runs once at load (dB rise per 256-sample chunk, peak-picked 50 ms apart) and
   stores candidates with their strength in `Sample::hits`. Sensitivity only filters them (`hit_threshold`,
   `hit_starts`), so it's allocation-free on the audio thread and updates live; the GUI draws the same starts.
-- Drag and drop needs two patches (see `vendor/PATCHES.md`): baseview pinned to `b5f536e` via
-  `[patch]` (the `www.github.com` URL is only there so Cargo sees a different source), and a vendored
-  egui-baseview that copies `DragDropped` files into egui's `dropped_files`. The editor reads those.
-  `vendor/` is excluded from the workspace so `cargo fmt --check` skips it.
+- Drag and drop onto the window was tried and removed: baseview's X11 drops (rev b5f536e) built fine but
+  never fired in Bitwig, which embeds plugin windows in its own window. Don't retry without a new idea.
+- Releases: follow `docs/RELEASING.md` (CI publishes on annotated `v*` tags; never move an existing tag).
 - Browser (`Browser` in editor.rs): lists one folder (`list_dir`), saved in the `browse-dir` persist field.
   Loading with Auto-play calls `Shared::offer(s, true)`; `take_pending` then starts voice 0 on
   `AUDITION_NOTE` (255, which MIDI never sends, so note-offs can't cut it).
