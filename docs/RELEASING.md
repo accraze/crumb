@@ -19,7 +19,8 @@ Nothing is built or uploaded from a local machine.
    rather find out before the tag exists.
 5. Tag with an **annotated** tag. Its message becomes the release notes verbatim:
    ```sh
-   git tag -a vX.Y.Z -F notes.md     # or -m "..." for short notes
+   # verbatim keeps "## Install"-style headings; by default git drops lines starting with '#'
+   git tag -a --cleanup=verbatim vX.Y.Z -F notes.md     # or -m "..." for short notes
    git push origin vX.Y.Z
    ```
 6. Watch the run (`gh run list`, `gh run watch <id>`), then check the release:
